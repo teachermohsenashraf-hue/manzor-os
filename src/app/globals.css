@@ -216,3 +216,73 @@
  .workspace .sidebar-bottom>div:nth-child(2){display:block}
  .workspace .topbar{padding-right:56px}
 }
+
+/* Focused report layouts keep current decisions visible and history discoverable */
+.workspace .report-page{display:grid;gap:18px}
+.workspace .report-page .page-heading{margin-bottom:0}
+.workspace .report-page .page-heading .action-links{margin:0}
+.workspace .report-section-heading{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.workspace .report-section-heading h2,.workspace .report-section-heading h3{margin:0}
+.workspace .report-section-heading p{color:var(--muted);font-size:.88rem;line-height:1.45;margin:2px 0 0}
+.workspace .report-section-heading .eyebrow{margin:0 0 2px;color:var(--muted)}
+.workspace .report-stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.workspace .report-primary-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:14px;align-items:start}
+.workspace .report-panel{padding:18px}
+.workspace .report-panel>.report-section-heading{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.workspace .report-subsection+.report-subsection{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.workspace .report-subsection h3,.workspace .report-split h3{font-size:.98rem;line-height:1.5;margin:0 0 9px}
+.workspace .report-amount-grid,.workspace .report-pair,.workspace .report-ledger-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.workspace .report-amount-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.workspace .report-amount,.workspace .report-pair>div,.workspace .report-ledger-grid>div{display:grid;align-content:start;gap:2px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.workspace .report-amount span,.workspace .report-pair span,.workspace .report-ledger-grid span{font-size:.83rem;color:var(--muted);line-height:1.45}
+.workspace .report-amount strong,.workspace .report-pair strong,.workspace .report-ledger-grid strong{justify-self:start;font-size:1.16rem;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.workspace .report-amount small,.workspace .report-ledger-grid small{font-size:.78rem}
+.workspace .report-note{margin:9px 0 0!important}
+.workspace .report-line{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.workspace .report-line:last-child{border-bottom:0}
+.workspace .report-line strong{font-size:1.02rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.workspace .report-line>span,.workspace .report-line>a{line-height:1.45}
+.workspace .report-line small{grid-column:1/-1}
+.workspace .report-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.workspace .report-status-grid .status-row{margin:0}
+.workspace .report-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.workspace .report-disclosure{padding:13px 16px}
+.workspace .report-disclosure>summary{display:list-item;min-height:40px;line-height:1.45}
+.workspace .report-disclosure>summary small{display:block;margin-inline-start:19px}
+.workspace .report-disclosure>.report-subsection{margin-top:12px}
+.workspace .report-disclosure .report-split{margin-top:12px}
+.workspace .report-disclosure .report-grid{margin-top:12px}
+.workspace .report-disclosure .report-grid>button{grid-column:1/-1}
+.workspace .report-ledger-grid{margin-top:12px}
+.workspace .report-caution{display:flex;flex-wrap:wrap;gap:4px 12px}
+.workspace .report-caution strong{white-space:nowrap}
+.workspace .report-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+.workspace .report-filter-grid>label{min-width:0;gap:4px;font-size:.84rem}
+.workspace .report-filter-grid input,.workspace .report-filter-grid select{padding-block:7px}
+.workspace .report-filter-grid>button{align-self:end;min-height:41px}
+.workspace .report-count{display:inline-block;min-width:29px;padding:1px 7px;margin-inline-start:5px;border-radius:5px;background:var(--soft);text-align:center;font-size:.95rem;font-variant-numeric:tabular-nums}
+.workspace .report-project-row{display:grid;gap:0;padding:8px 0;border-bottom:1px solid var(--line)}
+.workspace .report-project-row:last-child{border-bottom:0}
+.workspace .report-project-row a{line-height:1.45}
+.workspace .report-project-row small{line-height:1.4}
+.workspace .report-more{margin-top:8px}
+.workspace .report-more>summary{font-weight:700}
+.workspace .report-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){
+ .workspace .report-primary-grid{grid-template-columns:1fr}
+ .workspace .report-details-grid{grid-template-columns:1fr}
+ .workspace .production-report .report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .workspace .report-page{gap:12px}
+ .workspace .report-panel{padding:14px}
+ .workspace .report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace .report-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace .report-filter-grid>button{grid-column:1/-1}
+ .workspace .report-status-grid,.workspace .report-split{grid-template-columns:1fr}
+ .workspace .report-amount-grid,.workspace .report-pair,.workspace .report-ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:440px){
+ .workspace .report-page .page-heading .action-links{width:100%}
+ .workspace .report-amount-grid,.workspace .report-pair,.workspace .report-ledger-grid{grid-template-columns:1fr}
+}

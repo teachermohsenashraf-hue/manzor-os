@@ -90,10 +90,22 @@ try {
           const result = { role, width, route: route.includes('/[id]') ? 'detail' : route.replace(/\/[0-9a-f]{20,}.*/, '/detail'), status: response?.status(), ...state };
           console.log(JSON.stringify(result));
           if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
-          if (['/dashboard','/orders','/leads','/projects','/finance/earnings','/finance/expenses'].includes(route))
+        if (['/dashboard','/orders','/leads','/projects','/finance','/finance/earnings','/finance/expenses','/production-overview'].includes(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.slice(1).replaceAll('/','-')}-${width}.png`), fullPage: false });
           if (/^\/(orders|projects|leads)\//.test(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.split('/')[1]}-detail-${width}.png`), fullPage: false });
+        if (role === 'OWNER' && route === '/finance') {
+          await page.locator('details.report-disclosure').filter({ hasText: 'تصدير كشف CSV' }).locator('summary').click();
+          await page.locator('form[action="/finance/reports"] select[name="type"]').waitFor({ state: 'visible' });
+          console.log(JSON.stringify({ role, width, financeExportDisclosure: true }));
+        }
+        if (role === 'OWNER' && route === '/production-overview') {
+          await page.locator('form.report-filter-grid input[name="from"]').fill('2026-01-01');
+          await page.getByRole('button', { name: 'تطبيق الفلاتر' }).click();
+          await page.waitForURL('**/production-overview?*', { timeout: 20_000 });
+          if (new URL(page.url()).searchParams.get('from') !== '2026-01-01') throw new Error('فلتر تاريخ الإنتاج لم يُطبق');
+          console.log(JSON.stringify({ role, width, productionFilter: true }));
+        }
           if (route === '/dashboard') {
             if (width <= 900) {
               await page.getByRole('button', { name: 'فتح القائمة' }).click();
