@@ -79,6 +79,8 @@ try {
           const measure = () => page.evaluate(() => ({ overflow: document.documentElement.scrollWidth > innerWidth,
             rtl: document.documentElement.dir === 'rtl', forms: document.querySelectorAll('main form').length,
             grids: [...document.querySelectorAll('main form.form-grid')].filter(form => getComputedStyle(form).gridTemplateColumns.split(' ').length > 1).length,
+            rowGaps: [...document.querySelectorAll('main .status-row')].map(row => { const label = row.querySelector('.status-row-label'); const value = row.querySelector('strong'); if (!label || !value) return -1; const a = label.getBoundingClientRect(); const b = value.getBoundingClientRect(); return Math.round(a.left - b.right); }),
+            countRowGaps: [...document.querySelectorAll('main .count-row')].map(row => { const label = row.querySelector('span'); const value = row.querySelector('strong'); if (!label || !value) return -1; const a = label.getBoundingClientRect(); const b = value.getBoundingClientRect(); return Math.round(a.left - b.right); }),
             actionOrder: (() => { const actions = document.querySelector('main .dashboard-grid > :is(.project-actions,.order-actions,.lead-actions)'); return actions ? getComputedStyle(actions).order : null; })() }));
           let state;
           try { state = await measure(); }
@@ -89,11 +91,12 @@ try {
           }
           const result = { role, width, route: route.includes('/[id]') ? 'detail' : route.replace(/\/[0-9a-f]{20,}.*/, '/detail'), status: response?.status(), ...state };
           console.log(JSON.stringify(result));
-          if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
+          if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || state.rowGaps.some(gap => gap < 8) || state.countRowGaps.some(gap => gap < 8) || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
         if (['/dashboard','/orders','/leads','/projects','/finance','/finance/earnings','/finance/expenses','/production-overview'].includes(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.slice(1).replaceAll('/','-')}-${width}.png`), fullPage: false });
           if (/^\/(orders|projects|leads)\//.test(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.split('/')[1]}-detail-${width}.png`), fullPage: false });
+        if (process.env.UX_AUDIT_LAYOUT_ONLY === '1') continue;
         if (role === 'OWNER' && route === '/finance') {
           await page.locator('details.report-disclosure').filter({ hasText: 'تصدير كشف CSV' }).locator('summary').click();
           await page.locator('form[action="/finance/reports"] select[name="type"]').waitFor({ state: 'visible' });
