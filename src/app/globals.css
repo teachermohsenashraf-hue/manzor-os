@@ -157,13 +157,19 @@
 .workspace .status-list{display:grid;gap:6px;margin:12px 0}
 .workspace .status-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:.88rem;text-decoration:none}
 .workspace .card>.status-row+.status-row{margin-top:6px}
-.workspace .status-row>span{line-height:1.4}
-.workspace .status-row strong{margin-inline-start:auto;min-width:30px;text-align:center;padding:2px 7px;border-radius:5px;font-size:1.12rem;font-variant-numeric:tabular-nums;line-height:1.25}
+.workspace .status-row{justify-content:space-between}
+.workspace .status-row-label{display:inline-flex;align-items:center;gap:7px;min-width:0;line-height:1.4}
+.workspace .status-row-label svg{opacity:.75}
+.workspace .status-row strong{margin:0;flex:0 0 auto;min-width:30px;text-align:center;padding:2px 7px;border-radius:5px;font-size:1.12rem;font-variant-numeric:tabular-nums;line-height:1.25}
 .workspace .status-row.has-items strong{background:color-mix(in srgb,var(--amber) 17%,var(--panel));color:var(--ink)}
 .workspace .status-row.is-zero strong{background:var(--soft);color:var(--muted)}
 .workspace .status-row.is-zero{color:var(--muted)}
 .workspace .status-row:hover{border-color:var(--amber);background:var(--soft)}
 .workspace .status-row:active{background:color-mix(in srgb,var(--amber) 14%,var(--panel))}
+.workspace .count-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.workspace .count-row:last-child{border-bottom:0}
+.workspace .count-row>span{min-width:0;line-height:1.45}
+.workspace .count-row>strong{flex:0 0 auto;min-width:30px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums}
 .workspace .stack{gap:var(--card-gap)}
 .workspace form.form-grid{gap:var(--field-gap);align-items:start}
 .workspace form.form-grid>label{gap:4px}

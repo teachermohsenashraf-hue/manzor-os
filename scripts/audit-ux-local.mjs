@@ -90,8 +90,21 @@ try {
           const result = { role, width, route: route.includes('/[id]') ? 'detail' : route.replace(/\/[0-9a-f]{20,}.*/, '/detail'), status: response?.status(), ...state };
           console.log(JSON.stringify(result));
           if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
-        if (['/dashboard','/orders','/leads','/projects','/finance','/finance/earnings','/finance/expenses','/production-overview'].includes(route))
-            await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.slice(1).replaceAll('/','-')}-${width}.png`), fullPage: false });
+        if (['/dashboard','/orders','/leads','/projects','/finance','/finance/earnings','/finance/expenses','/production-overview','/teams','/users'].includes(route))
+            await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.slice(1).replaceAll('/','-')}-${width}.png`), fullPage: route === '/production-overview' });
+        const statusPositions = await page.locator('main .status-row').evaluateAll(rows => rows.map(row => {
+          const label = row.querySelector('.status-row-label')?.getBoundingClientRect();
+          const number = row.querySelector('strong')?.getBoundingClientRect();
+          return label && number ? { labelRight: label.right, numberLeft: number.left, gap: label.left - number.right } : null;
+        }).filter(Boolean));
+        if (statusPositions.some(row => row.gap < 8 || row.labelRight <= row.numberLeft))
+          failures.push({ role, width, route, error: 'status number is not separated from RTL label', statusPositions });
+        if (role === 'OWNER' && route === '/teams') {
+          const communicationOptions = await page.locator('form select[name="communicatorId"]').first().locator('option').allTextContents();
+          const executionOptions = await page.locator('form select[name="executorId"]').first().locator('option').allTextContents();
+          if (!communicationOptions.some(text => text.includes('(المالك)')) || !executionOptions.some(text => text.includes('(المالك)')))
+            failures.push({ role, width, route, error: 'owner missing from team positions' });
+        }
           if (/^\/(orders|projects|leads)\//.test(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.split('/')[1]}-detail-${width}.png`), fullPage: false });
         if (role === 'OWNER' && route === '/finance') {

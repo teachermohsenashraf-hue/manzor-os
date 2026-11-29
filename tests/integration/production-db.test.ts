@@ -24,6 +24,25 @@ test('production migration created private tables and uniqueness indexes',async(
   assert.equal(indexes.length,3);
 });
 
+test('one person can serve in several teams and the owner can fill both positions',async()=>{
+  const oldIndexes=await db.$queryRaw<{indexname:string}[]>`SELECT indexname FROM pg_indexes WHERE schemaname=${schema} AND indexname IN ('team_one_active_communicator','team_one_active_executor')`;
+  assert.equal(oldIndexes.length,0,'طبّق ترحيل عضوية الفرق المتعددة على مخطط الاختبار أولًا');
+  const tag=randomUUID().slice(0,8);
+  await assert.rejects(db.$transaction(async tx=>{
+    const owner=await tx.user.create({data:{name:'team owner',username:`to_${tag}`,passwordHash:'test',role:'OWNER'}});
+    const communicator=await tx.user.create({data:{name:'team communicator',username:`tc_${tag}`,passwordHash:'test',role:'COMMUNICATION'}});
+    const executor=await tx.user.create({data:{name:'team executor',username:`te_${tag}`,passwordHash:'test',role:'EXECUTION'}});
+    const first=await tx.team.create({data:{name:`team one ${tag}`,communicatorId:communicator.id,executorId:executor.id}});
+    const second=await tx.team.create({data:{name:`team two ${tag}`,communicatorId:communicator.id,executorId:executor.id}});
+    const ownerTeam=await tx.team.create({data:{name:`owner team ${tag}`,communicatorId:owner.id,executorId:owner.id}});
+    assert.notEqual(first.id,second.id);
+    assert.equal(await tx.team.count({where:{communicatorId:communicator.id}}),2);
+    assert.equal(await tx.team.count({where:{executorId:executor.id}}),2);
+    assert.equal(ownerTeam.communicatorId,ownerTeam.executorId);
+    throw new Error('ROLLBACK_TEAM_TEST');
+  }),/ROLLBACK_TEAM_TEST/);
+});
+
 test('cycle closure and verified attachment migration retain private database access',async()=>{
   const tables=await db.$queryRaw<{tablename:string;rowsecurity:boolean}[]>`SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname=${schema} AND tablename = 'SubscriptionCycleClosure'`;
   assert.equal(tables.length,1); assert.equal(tables[0].rowsecurity,true);

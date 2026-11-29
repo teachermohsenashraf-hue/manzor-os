@@ -8,8 +8,12 @@ export function ActionLink({ href, children }: { href: string; children: ReactNo
 
 export function StatusRow({ label, value, href }: { label: string; value: number; href: string }) {
   return <Link href={href} className={`status-row ${value > 0 ? 'has-items' : 'is-zero'}`} aria-label={`${label}: ${value}، عرض التفاصيل`}>
-    <span>{label}</span><strong dir="ltr">{value.toLocaleString('en-US')}</strong><ArrowLeft size={15} aria-hidden="true" />
+    <span className="status-row-label">{label}<ArrowLeft size={15} aria-hidden="true" /></span><strong dir="ltr">{value.toLocaleString('en-US')}</strong>
   </Link>;
+}
+
+export function CountRow({ label, value }: { label: string; value: number }) {
+  return <div className="count-row"><span>{label}</span><strong dir="ltr">{value.toLocaleString('en-US')}</strong></div>;
 }
 
 export function MetricCard({ label, value, note, quiet = false, attention = false, tour }: {

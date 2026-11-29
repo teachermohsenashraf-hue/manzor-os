@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { stageLabels } from '@/lib/production';
 import type { Prisma } from '@/generated/prisma/client';
-import { ActionLink, MetricCard, StatusRow } from '@/components/ui-elements';
+import { ActionLink, CountRow, MetricCard, StatusRow } from '@/components/ui-elements';
 
 export default async function ProductionOverview({ searchParams }: { searchParams: Promise<{ team?: string; executor?: string; client?: string; from?: string; to?: string }> }) {
   const user = await requireUser();
@@ -29,7 +29,7 @@ export default async function ProductionOverview({ searchParams }: { searchParam
       client: { include: { lead: { select: { name: true } } } },
     }, orderBy: { createdAt: 'desc' } }),
     db.team.findMany({ select: { id: true, name: true } }),
-    db.user.findMany({ where: { role: 'EXECUTION' }, select: { id: true, name: true } }),
+    db.user.findMany({ where: { role: { in: ['OWNER', 'EXECUTION'] } }, select: { id: true, name: true } }),
     db.client.findMany({ include: { lead: { select: { name: true } } } }),
   ]);
   const now = new Date();
@@ -64,12 +64,12 @@ export default async function ProductionOverview({ searchParams }: { searchParam
     <section className="report-attention" aria-labelledby="production-attention-title">
       <div className="report-section-heading"><div><h2 id="production-attention-title">تحتاج متابعة الآن</h2><p>الأعمال المتأخرة وما ينتظر الاعتماد</p></div></div>
       <div className="report-primary-grid">
-        <section className="card report-panel"><div className="report-section-heading"><h3>أعمال متأخرة <span className="report-count">{late.length.toLocaleString('en-US')}</span></h3></div>
+        <section className="card report-panel"><div className="report-section-heading"><h3>أعمال متأخرة</h3><span className="report-count" dir="ltr">{late.length.toLocaleString('en-US')}</span></div>
           {late.slice(0, 5).map(project => <div className="report-project-row" key={project.id}><Link href={`/projects/${project.id}`}>{project.title}</Link><small>{project.client.lead.name} · {project.dueAt?.toLocaleDateString('ar-EG-u-nu-latn')}</small></div>)}
           {!late.length && <p className="empty">لا توجد أعمال متأخرة</p>}
           {late.length > 5 && <details className="report-more"><summary>عرض بقية الأعمال المتأخرة ({(late.length - 5).toLocaleString('en-US')})</summary>{late.slice(5).map(project => <div className="report-project-row" key={project.id}><Link href={`/projects/${project.id}`}>{project.title}</Link><small>{project.client.lead.name} · {project.dueAt?.toLocaleDateString('ar-EG-u-nu-latn')}</small></div>)}</details>}
         </section>
-        <section className="card report-panel"><div className="report-section-heading"><h3>بانتظار الاعتماد <span className="report-count">{awaitingApproval.length.toLocaleString('en-US')}</span></h3></div>
+        <section className="card report-panel"><div className="report-section-heading"><h3>بانتظار الاعتماد</h3><span className="report-count" dir="ltr">{awaitingApproval.length.toLocaleString('en-US')}</span></div>
           {awaitingApproval.slice(0, 5).map(project => <div className="report-project-row" key={project.id}><Link href={`/projects/${project.id}`}>{project.title}</Link><small>{project.client.lead.name} · {stageLabels[project.stage]}</small></div>)}
           {!awaitingApproval.length && <p className="empty">لا توجد أعمال تنتظر الاعتماد</p>}
           {awaitingApproval.length > 5 && <details className="report-more"><summary>عرض بقية الأعمال ({(awaitingApproval.length - 5).toLocaleString('en-US')})</summary>{awaitingApproval.slice(5).map(project => <div className="report-project-row" key={project.id}><Link href={`/projects/${project.id}`}>{project.title}</Link><small>{project.client.lead.name} · {stageLabels[project.stage]}</small></div>)}</details>}
@@ -87,14 +87,14 @@ export default async function ProductionOverview({ searchParams }: { searchParam
     <div className="report-details-grid">
       <details className="card report-disclosure"><summary>أداء الفرق والمنفذين <small>توزيع الأعمال في الفترة المحددة</small></summary>
         <div className="report-split">
-          <section><h3>أداء الفرق</h3>{teams.map(team => <div className="report-line" key={team.id}><strong dir="ltr">{projects.filter(project => project.teamId === team.id).length.toLocaleString('en-US')}</strong><span>{team.name}</span><small>مشروع</small></div>)}{!teams.length && <p className="empty">لا توجد فرق</p>}</section>
-          <section><h3>العمل الجاري لكل منفذ</h3>{executors.map(executor => <div className="report-line" key={executor.id}><strong dir="ltr">{active.filter(project => project.executorId === executor.id).length.toLocaleString('en-US')}</strong><span>{executor.name}</span><small>جارٍ</small></div>)}{!executors.length && <p className="empty">لا يوجد منفذون</p>}</section>
+          <section><h3>أداء الفرق</h3>{teams.map(team => <CountRow key={team.id} label={team.name} value={projects.filter(project => project.teamId === team.id).length}/>)}{!teams.length && <p className="empty">لا توجد فرق</p>}</section>
+          <section><h3>العمل الجاري لكل منفذ</h3>{executors.map(executor => <CountRow key={executor.id} label={executor.name} value={active.filter(project => project.executorId === executor.id).length}/>)}{!executors.length && <p className="empty">لا يوجد منفذون</p>}</section>
         </div>
       </details>
       <details className="card report-disclosure"><summary>سجل التسليم والتوقف <small>تفاصيل تاريخية للمتابعة</small></summary>
         <div className="report-split">
           <section><h3>سجل التسليم</h3>{delivered.map(project => <div className="report-line" key={project.id}><Link href={`/projects/${project.id}`}>{project.title}</Link><small>{project.deliveredAt?.toLocaleDateString('ar-EG-u-nu-latn')}</small></div>)}{!delivered.length && <p className="empty">لا توجد أعمال مسلمة</p>}</section>
-          <section><h3>أسباب التوقف</h3>{[...reasonCount].map(([reason, count]) => <div className="report-line" key={reason}><strong dir="ltr">{count.toLocaleString('en-US')}</strong><span>{reason}</span></div>)}{!reasonCount.size && <p className="empty">لا توجد حالات توقف</p>}</section>
+          <section><h3>أسباب التوقف</h3>{[...reasonCount].map(([reason, count]) => <CountRow key={reason} label={reason} value={count}/>)}{!reasonCount.size && <p className="empty">لا توجد حالات توقف</p>}</section>
         </div>
       </details>
     </div>

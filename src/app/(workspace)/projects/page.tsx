@@ -15,7 +15,7 @@ export default async function Projects({searchParams}:{searchParams:Promise<{sta
     db.project.findMany({where,include:{client:{include:{lead:{select:{name:true}}}},team:{select:{name:true}},executor:{select:{name:true}}},orderBy:{createdAt:'desc'},take:150}),
     db.team.findMany({where:user.role==='OWNER'?{}:{OR:[{communicatorId:user.id},{executorId:user.id}]},select:{id:true,name:true,executorId:true},orderBy:{name:'asc'}}),
     ['OWNER','COMMUNICATION'].includes(user.role)?db.client.findMany({where:user.role==='OWNER'?{}:{lead:{team:{communicatorId:user.id}}},include:{lead:{select:{name:true,teamId:true}}},take:200}):Promise.resolve([]),
-    user.role==='OWNER'?db.user.findMany({where:{role:'EXECUTION',active:true},select:{id:true,name:true}}):Promise.resolve([])
+    user.role==='OWNER'?db.user.findMany({where:{role:{in:['OWNER','EXECUTION']},active:true},select:{id:true,name:true}}):Promise.resolve([])
   ]);
   const active=projects.filter(p=>!p.cancelledAt&&p.stage!=='COMPLETED');
   const now=new Date();
