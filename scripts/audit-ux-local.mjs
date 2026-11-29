@@ -89,7 +89,7 @@ try {
           }
           const result = { role, width, route: route.includes('/[id]') ? 'detail' : route.replace(/\/[0-9a-f]{20,}.*/, '/detail'), status: response?.status(), ...state };
           console.log(JSON.stringify(result));
-          if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
+          if (response?.status() !== 200 || new URL(page.url()).pathname !== route || state.overflow || !state.rtl || state.rowGaps.some(gap => gap < 8) || state.countRowGaps.some(gap => gap < 8) || (width <= 1100 && state.actionOrder !== null && state.actionOrder !== '-1')) failures.push({ ...result, actualPath: new URL(page.url()).pathname });
         if (['/dashboard','/orders','/leads','/projects','/finance','/finance/earnings','/finance/expenses','/production-overview','/teams','/users'].includes(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.slice(1).replaceAll('/','-')}-${width}.png`), fullPage: route === '/production-overview' });
         const statusPositions = await page.locator('main .status-row').evaluateAll(rows => rows.map(row => {
@@ -105,6 +105,7 @@ try {
           if (!communicationOptions.some(text => text.includes('(المالك)')) || !executionOptions.some(text => text.includes('(المالك)')))
             failures.push({ role, width, route, error: 'owner missing from team positions' });
         }
+        if (process.env.UX_AUDIT_LAYOUT_ONLY === '1') continue;
           if (/^\/(orders|projects|leads)\//.test(route))
             await page.screenshot({ path: join(output, `${role.toLowerCase()}-${route.split('/')[1]}-detail-${width}.png`), fullPage: false });
         if (role === 'OWNER' && route === '/finance') {
